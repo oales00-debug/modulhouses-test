@@ -1,4 +1,5 @@
 import {planBlock} from "./plans.mjs"
+import {priceRenderer} from "./prices.mjs"
 import fs from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {homes,plans} from './homes.mjs'
@@ -17,6 +18,7 @@ const prefix=l=>l==='en'?'':l+'/'
 const logo=`<svg style="display:none" aria-hidden="true"><symbol id="mark" viewBox="0 0 54 44"><path d="M2 42V18L19 3l17 15v24H2m16 0V18L35 3l17 15v24H36M10 42V22l9-8 9 8v20" stroke-width="2.5"/></symbol><symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol></svg>`
 for (const [k,locale] of locales.entries()){
 const t=s=>{if(!s.includes('|'))return s;const parts=s.split('|');if(parts.length!==3)throw Error(s);return parts[k]}
+const price=priceRenderer(locale,t)
 const num=n=>String(n).replace('.',k?',':'.')
 const styles=[t('Modern|Modern|Moderne'),'Barnhouse','A-Frame']
 const modelLabel=t('Our models|Onze modellen|Nos modèles'),saunaLabel=t('Saunas|Sauna’s|Saunas'),blogLabel='Blog',specs=t('Specifications|Specificaties|Caractéristiques')
@@ -42,7 +44,7 @@ function page(route,title,summary,image,body){
 <meta name="description" content="${esc(summary)}"><link rel="canonical" href="${url}">
 ${[...locales,'x-default'].map(l=>`<link rel="alternate" hreflang="${l}" href="${base+(l==='x-default'?'':prefix(l))+route}">`).join('\n')}
 <meta property="og:title" content="${esc(title)}"><meta property="og:image" content="${base+image}"><meta property="og:url" content="${url}"><meta property="og:description" content="${esc(summary)}">
-<link rel="preload" as="image" href="${root+image}"><link rel="stylesheet" href="${root}style.css?v=3"><script defer src="${root}app.js?v=3"></script></head>
+<link rel="preload" as="image" href="${root+image}"><link rel="stylesheet" href="${root}style.css?v=4"><script defer src="${root}app.js?v=3"></script></head>
 <body id="top" class="${route?'inner':'front'}">${logo}${route?header:''}<main>${body({root,link,header})}</main>
 <footer id="contact"><small>Contact</small><h2>${t('Let’s talk about <em>your project</em>|Vertel ons over <em>uw project</em>|Parlons de <em>votre projet</em>')}</h2>
 <a href="mailto:office@modulhouses.space">office@modulhouses.space ↗</a><a href="tel:+32494209743">+32 494 20 97 43</a>
@@ -65,7 +67,7 @@ const faqs=[
 ['Can I customize the floor plan?|Kan ik de indeling aanpassen?|Puis-je modifier le plan ?','Yes. Share the model, the rooms you need and the position of the entrance. We can adapt layouts, finishes and equipment.|Ja. Vermeld het model, welke kamers u nodig hebt en waar u de ingang wilt. We kunnen de indeling, afwerking en uitrusting aanpassen.|Oui. Précisez le modèle, les pièces nécessaires et la position de l’entrée. Nous pouvons adapter le plan, les finitions et les équipements.'],
 ['Can I live here year-round?|Kan ik er het hele jaar wonen?|Puis-je y vivre toute l’année ?','Our homes are designed for all seasons. Check local planning requirements for your intended use and plot.|Onze woningen zijn ontworpen voor alle seizoenen. Vraag bij de gemeente na welke regels gelden voor uw perceel en het beoogde gebruik.|Nos maisons sont conçues pour toutes les saisons. Vérifiez auprès de votre commune les règles applicables au terrain et à l’usage prévu.']]
 const hero=t('Energy-efficient homes with flexible layouts, delivered and installed across Belgium.|Energiezuinige woningen met een flexibele indeling. Levering en plaatsing in heel België.|Des maisons économes en énergie aux plans modulables, livrées et installées partout en Belgique.')
-const card=(url,img,name,desc,cut=false)=>`<a href="${url}" class="card ${cut?'cut':''}"><div><img loading="lazy" src="${img}" alt=""></div><h3>${name} ${arrow()}</h3><p>${desc}</p></a>`
+const card=(url,img,name,desc,cut=false)=>`<a href="${url}" class="card ${cut?'cut':''}"><div><img loading="lazy" src="${img}" alt=""></div><h3>${name} ${arrow()}</h3><p>${desc}</p>${price(name)}</a>`
 const modelCard=(i,link,root)=>card(link(pathHome(i)),root+photo(i),homes[i][0],styles[homes[i][2]]+' · '+num(homes[i][1])+' m²',i<3)
 const saunaCard=(i,link,root)=>card(link(pathSauna(i)),root+spaPic(i),saunas[i][1],t(saunas[i][2]))
 const group=(title,html)=>`<section class="group"><h2>${title}</h2><div class="grid">${html}</div></section>`
@@ -79,7 +81,7 @@ ${pill('#models',t('Explore models|Ontdek de modellen|Explorer les modèles'),'d
 <section id="models" class="block"><div class="heading"><h2>${modelLabel}<sup>14</sup></h2>
 <div class="filters"><select aria-label="${style}" id="style"><option value="">${t('All styles|Alle stijlen|Tous les styles')}</option>${styles.map((v,i)=>`<option value="${i}">${v}</option>`).join('')}</select>
 <select aria-label="${area}" id="area"><option value="">${t('All sizes|Alle maten|Surfaces')}</option><option value="1">&lt; 35 m²</option><option value="2">35 – 50 m²</option><option value="3">&gt; 50 m²</option></select></div></div>
-<div id="list">${homes.map(([name,size,s,,,,,copy],i)=>`<article data-style="${s}" data-area="${size<35?1:size<=50?2:3}"><a class="photo ${i<3?'cut':''}" href="${link(pathHome(i))}"><img loading="lazy" src="${root+photo(i)}" alt="${name}"></a><div><small>${styles[s]}</small><h3><a href="${link(pathHome(i))}">${name}</a></h3><p>${t(copy)}</p>${houseFacts(i)}${pill(link(pathHome(i)),view)}</div></article>`).join('')}</div>
+<div id="list">${homes.map(([name,size,s,,,,,copy],i)=>`<article data-style="${s}" data-area="${size<35?1:size<=50?2:3}"><a class="photo ${i<3?'cut':''}" href="${link(pathHome(i))}"><img loading="lazy" src="${root+photo(i)}" alt="${name}"></a><div><small>${styles[s]}</small><h3><a href="${link(pathHome(i))}">${name}</a></h3><p>${t(copy)}</p>${houseFacts(i)}<div class="price-action">${price(name)}${pill(link(pathHome(i)),view)}</div></div></article>`).join('')}</div>
 <p class="empty" hidden>${t('No matching models.|Geen modellen gevonden.|Aucun modèle trouvé.')} <button id="reset">${t('Reset filters|Filters wissen|Effacer les filtres')}</button></p></section>
 <section id="build"><img loading="lazy" src="${root}m11-2.webp" alt="${t('Timber interior|Houten interieur|Intérieur en bois')}"><div><small>${specs}</small><h2>${t('Built for every <em>season</em>|Voor elk <em>seizoen</em>|Au fil des <em>saisons</em>')}</h2>
 <p>${t('Our turnkey package includes production, insulation, windows, interior finishing, electrical installation and plumbing preparation.|Onze sleutelklare uitvoering omvat productie, isolatie, ramen, binnenafwerking, elektriciteit en voorbereiding van het sanitair.|Notre formule clé en main comprend la fabrication, l’isolation, les fenêtres, les finitions intérieures, l’installation électrique et la préparation de la plomberie.')}</p>
@@ -109,7 +111,7 @@ homes.forEach(([name,size,s,count,cap,terr,dim,copy,extra],i)=>{
  page(pathHome(i),name+' · '+num(size)+' m²',t(copy),photo(i),({link,root})=>`
  ${crumbs(link,modelLabel,'#models',name)}
  <section class="product">${gallery(name,Array.from({length:count},(_,j)=>root+photo(i,j)),has,i<3)}
- <div class="product-copy"><small>${styles[s]}</small><h1>${name}</h1><p>${t(copy)}</p>${houseFacts(i)}
+ <div class="product-copy"><small>${styles[s]}</small><h1>${name}</h1>${price(name)}<p>${t(copy)}</p>${houseFacts(i)}
  <div class="actions">${pill(mail(name),quote)}${has?`<button id="plan">${plan} ⤢</button>`:`<a href="${mail(name,plan)}">${t('Ask for the plan|Vraag het plan aan|Demander le plan')} ↗</a>`}</div></div></section>
  ${has?planBlock(i,root+photo(i,count-1),t,num):""}
  ${detailBlock(outline,t(extra),[...(i<3?[faqs[2],faqs[3]]:finishes),faqs[0],faqs[1],projectSteps])}
@@ -125,14 +127,14 @@ const spaDetails=[
 ['Rectangular models from 5 m|Rechthoekige modellen vanaf 5 m|Modèles rectangulaires à partir de 5 m','The standard rectangular range uses a timber frame, 50 mm mineral wool and thermally modified pine cladding. Alder lines the hot room and benches. Ask which changing, shower and seating areas fit your length.|De standaardmodellen hebben een houtskelet, 50 mm minerale wol en thermisch behandeld grenen. De saunaruimte en banken zijn van elzenhout. Vraag welke kleedruimte, douche en zithoek in uw lengte passen.|La gamme standard associe ossature bois, laine minérale de 50 mm et bardage en pin thermotraité. La cabine chaude et les bancs sont en aulne. Vérifiez les possibilités de vestiaire, de douche et de repos selon la longueur.'],
 ['Quadro construction|Opbouw van de Quadro|Construction du Quadro','The double wall includes 35 or 43 mm thermally modified pine, a foil-backed vapour barrier and 16 mm alder lining. The benches and duckboards are also alder.|De dubbele wand bestaat uit 35 of 43 mm thermisch behandeld grenen, een dampremmende folie en 16 mm elzenhout. Ook de banken en vloerroosters zijn van elzenhout.|La double paroi associe du pin thermotraité de 35 ou 43 mm, un pare-vapeur avec feuille réfléchissante et un lambris en aulne de 16 mm. Les bancs et caillebotis sont aussi en aulne.']]
 page('saunas/',garden,saunaIntro,spaPic(0),({root,link})=>`${crumbs(link,garden)}
-<section class="lead spa"><div><small>${saunaLabel} · 01 / 07</small><h1>${garden}</h1><p>${saunaIntro}</p>${pill(link(pathSauna(0)),view+' · Cube Retreat')}</div><a href="${link(pathSauna(0))}"><img src="${root+spaPic(0)}" alt="Cube Retreat"></a></section>
+<section class="lead spa"><div><small>${saunaLabel} · 01 / 07</small><h1>${garden}</h1><p>${saunaIntro}</p><div class="cube-price"><h3>Cube Retreat</h3>${price(saunas[0][1])}</div>${pill(link(pathSauna(0)),view)}</div><a href="${link(pathSauna(0))}"><img src="${root+spaPic(0)}" alt="Cube Retreat"></a></section>
 ${group(t('More saunas|Meer sauna’s|Autres saunas'),saunas.slice(1).map((_,i)=>saunaCard(i+1,link,root)).join(''))}
 ${detailBlock(t('Materials & equipment|Materialen en uitrusting|Matériaux et équipements'),t('The contents of the package depend on the chosen model and length.|De inhoud van het pakket hangt af van het model en de lengte.|La composition dépend du modèle et de la longueur choisis.'),[...spaDetails,...saunaFaq])}`)
 saunas.forEach(([,name,size,copy],i)=>{
  const msg=t('Send a sketch of the available space, the direction of the view and a photo of the entrance to your garden. We can discuss custom sizes, door placement and finishes with you.|Stuur een schets met de beschikbare ruimte, de kijkrichting en een foto van de toegang tot uw tuin. We bespreken de afmetingen, de positie van de deur en de afwerking met u.|Envoyez un croquis de la place disponible, l’orientation de la vue et une photo de l’accès au jardin. Nous étudierons les dimensions, l’emplacement de la porte et les finitions avec vous.')
  page(pathSauna(i),name+' · '+garden,t(copy),spaPic(i),({root,link})=>`${crumbs(link,garden,'saunas/',name)}
  <section class="product sauna">${gallery(name,i?[root+spaPic(i)]:Array.from({length:6},(_,j)=>root+'media/cube-'+j+'.webp'))}
- <div class="product-copy"><small>${garden} · ${t(size)}</small><h1>${name}</h1><p>${t(copy)}</p>
+ <div class="product-copy"><small>${garden} · ${t(size)}</small><h1>${name}</h1>${price(name)}<p>${t(copy)}</p>
  ${facts([[t('Heating|Verwarming|Chauffage'),t('Wood|Hout|Bois')],[t('Size|Maat|Format'),t(size)]])}${pill(mail('Sauna '+name),quote)}</div></section>
  ${detailBlock(t('Your garden|Uw tuin|Votre jardin'),msg,[...(i===6?[spaDetails[1]]:[1,2,5].includes(i)?[spaDetails[0]]:[]),...saunaFaq,projectSteps])}
  ${group(saunaLabel,[1,2,3].map(d=>saunaCard((i+d)%7,link,root)).join(''))}`)

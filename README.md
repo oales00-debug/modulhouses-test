@@ -13,6 +13,7 @@ node _src/check.mjs
 
 Serve the project over HTTP to preview the directory routes. The root is English. The same paths under `nl/` and `fr/` use Dutch and French. Keep the public base URL in both scripts up to date if the repository moves.
 
+- `prices.mjs` holds starting prices in EUR. A null value shows a localized price request.
 - `homes.mjs` defines the houses, specifications and copy. Image indices follow the original order of the catalogue.
 - `plans.mjs` describes the seven floor plans. Original drawings and photographs are preserved in the galleries.
 - `content.mjs` contains sauna details, blog metadata and two adapted articles.

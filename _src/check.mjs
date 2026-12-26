@@ -1,3 +1,4 @@
+import {prices} from './prices.mjs'
 import fs from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
@@ -15,6 +16,33 @@ for(const url of pages){
  assert.equal(body.match(/<link rel="alternate"/g).length,4)
  assert(body.includes('rel="canonical" href="'+url+'"'))
  cache.set(url,body)
+}
+// All three languages must agree with the price list on every model and linked card.
+function checkPrice(html,name){
+ const value=prices[name]
+ assert.notEqual(value,undefined,name)
+ if(value===null)assert(html.includes('class="price request"'),name)
+ else assert(html.includes('data-eur="'+value+'"'),name)
+}
+for(const prefix of ['', 'nl/', 'fr/']){
+ const pagesForLanguage=[...cache.entries()].filter(([url])=>url.startsWith(base+prefix+'homes/')||url.startsWith(base+prefix+'saunas/'))
+ const found=new Set()
+ for(const [url,html] of pagesForLanguage){
+  if(url===base+prefix+'saunas/'){
+   checkPrice(html.split('class="cube-price"')[1].split('</div>')[0],'Cube Retreat')
+   continue
+  }
+  const name=html.match(/<h1>(.*?)<\/h1>/)[1]
+  checkPrice(html.split('class="product-copy"')[1].split('</section>')[0],name)
+  found.add(name)
+ }
+ assert.deepEqual(found,new Set(Object.keys(prices)))
+ const items=cache.get(base+prefix).match(/<article .*?<\/article>/gs)
+ assert.equal(items.length,14)
+ for(const item of items)checkPrice(item,item.match(/<h3><a [^>]+>(.*?)<\/a>/)[1])
+}
+for(const html of cache.values()){
+ for(const card of html.matchAll(/<a href="[^"]+" class="card (?:cut)?">.*?<h3>(.*?) <svg.*?<\/a>/gs))checkPrice(card[0],card[1])
 }
 let checks=0
 for(const [url,html] of cache){
