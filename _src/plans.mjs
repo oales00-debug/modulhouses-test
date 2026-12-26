@@ -1,0 +1,18 @@
+// Room measurements are transcribed from the supplied plans, not inferred from the model name.
+export function planBlock(i,src,t,num){
+ const labels=['Kitchen & living room|Keuken en leefruimte|Cuisine et séjour','Bedroom|Slaapkamer|Chambre','Bathroom|Badkamer|Salle de bains','Entrance|Inkomhal|Entrée']
+ const areas={3:[14.76,8.7,3.22,3.9],4:[12.6,9.2,3.45],5:[25.4,9.5,4.3]}[i]
+ const descriptions={
+ 3:'The drawing lists 30.58 m² of rooms. The sheltered entrance opens to the kitchen and living space, with the bedroom in the opposite corner.|Op het plan staan 30,58 m² binnenruimtes. De beschutte ingang leidt naar de open leefkeuken. De slaapkamer ligt in de tegenoverliggende hoek.|Le plan indique 30,58 m² de pièces. L’entrée abritée donne sur le séjour avec cuisine, la chambre se trouvant dans l’angle opposé.',
+ 4:'The three labelled spaces total 25.25 m². The bedroom lies at the far end, beyond the bathroom. The terrace is shown on the left.|De drie aangeduide ruimtes beslaan samen 25,25 m². De slaapkamer ligt achter de badkamer. Het terras staat links op de tekening.|Les trois espaces cotés totalisent 25,25 m². La chambre se situe au fond, après la salle de bains. La terrasse est à gauche du plan.',
+ 5:'The main room faces the terrace. The bedroom and bathroom have separate doors off the shared space.|De leefruimte kijkt uit op het terras. Slaapkamer en badkamer hebben elk een eigen deur naar de gemeenschappelijke ruimte.|Le séjour donne sur la terrasse. La chambre et la salle de bains disposent chacune de leur propre accès depuis l’espace commun.',
+ 6:'The illustrated plan places the kitchen along the long wall, a bathroom at the centre and a separate bedroom at the other end.|De keuken loopt langs de lange wand. De badkamer ligt centraal, met een aparte slaapkamer aan het uiteinde.|La cuisine longe le grand mur. La salle de bains occupe le centre et la chambre séparée se trouve à l’autre extrémité.',
+ 7:'The entrance opens into a small hall beside the bathroom. Kitchen and living space share the centre of the plan, with a bedroom at the quiet end.|De ingang leidt naar een kleine hal naast de badkamer. Keuken en leefruimte liggen centraal, met een slaapkamer aan het rustige uiteinde.|L’entrée donne sur un petit hall près de la salle de bains. La cuisine et le séjour occupent le centre du plan, avec une chambre au calme à l’extrémité.',
+ 8:'In this example, the shared kitchen, dining and living area sits between three bedrooms. The bathroom opens off the central passage.|In dit voorbeeld ligt de open keuken met eet- en zithoek tussen drie slaapkamers. De badkamer is bereikbaar via de centrale gang.|Dans cet exemple, la cuisine, la salle à manger et le salon réunis se placent entre trois chambres. La salle de bains donne sur le dégagement central.',
+ 13:'The illustration shows a sofa by the kitchen, a central bathroom and a double bed at the opposite end.|De illustratie toont een bank bij de keuken, een centrale badkamer en een tweepersoonsbed aan het andere uiteinde.|Le visuel présente un canapé près de la cuisine, une salle de bains centrale et un lit double à l’autre extrémité.'
+ }
+ return `<section class="plan-block"><div><small>${t('Illustrated layout|Voorbeeldindeling|Exemple d’aménagement')}</small><h2>${t('Floor plan|Grondplan|Plan intérieur')}</h2><p>${t(descriptions[i])}</p>
+ ${areas?'<dl>'+areas.map((a,j)=>'<dt>'+t(labels[j])+'</dt><dd>'+num(a)+' m²</dd>').join('')+'</dl>':''}
+ <a class="open-plan" href="${src}" target="_blank" rel="noopener">${t('Full-size drawing|Plan op ware grootte|Voir le plan en grand')} ↗</a></div>
+ <button class="drawing-open"><img loading="lazy" src="${src}" alt="${t('Enlarge floor plan|Grondplan vergroten|Agrandir le plan')}"></button></section>`
+}
