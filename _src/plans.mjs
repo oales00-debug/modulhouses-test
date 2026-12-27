@@ -11,7 +11,7 @@ export function planBlock(i,src,t,num){
  8:'In this example, the shared kitchen, dining and living area sits between three bedrooms. The bathroom opens off the central passage.|In dit voorbeeld ligt de open keuken met eet- en zithoek tussen drie slaapkamers. De badkamer is bereikbaar via de centrale gang.|Dans cet exemple, la cuisine, la salle à manger et le salon réunis se placent entre trois chambres. La salle de bains donne sur le dégagement central.',
  13:'The illustration shows a sofa by the kitchen, a central bathroom and a double bed at the opposite end.|De illustratie toont een bank bij de keuken, een centrale badkamer en een tweepersoonsbed aan het andere uiteinde.|Le visuel présente un canapé près de la cuisine, une salle de bains centrale et un lit double à l’autre extrémité.'
  }
- return `<section class="plan-block"><div><small>${t('Illustrated layout|Voorbeeldindeling|Exemple d’aménagement')}</small><h2>${t('Floor plan|Grondplan|Plan intérieur')}</h2><p>${t(descriptions[i])}</p>
+ return `<section id="floor-plan" class="plan-block"><div><small>${t('Illustrated layout|Voorbeeldindeling|Exemple d’aménagement')}</small><h2>${t('Floor plan|Grondplan|Plan intérieur')}</h2><p>${t(descriptions[i])}</p>
  ${areas?'<dl>'+areas.map((a,j)=>'<dt>'+t(labels[j])+'</dt><dd>'+num(a)+' m²</dd>').join('')+'</dl>':''}
  <a class="open-plan" href="${src}" target="_blank" rel="noopener">${t('Full-size drawing|Plan op ware grootte|Voir le plan en grand')} ↗</a></div>
  <button class="drawing-open"><img loading="lazy" src="${src}" alt="${t('Enlarge floor plan|Grondplan vergroten|Agrandir le plan')}"></button></section>`

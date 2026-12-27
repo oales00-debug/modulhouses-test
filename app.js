@@ -79,31 +79,38 @@ if($('#home')){
  filter()
 }
 if($('.gallery')){
- const thumbs=$$('.thumbs button'),stage=$('.stage'),dlg=$('dialog')
- let current=0
- const display=n=>{
-  current=n
-  if(!thumbs.length)return
-  thumbs.forEach((b,j)=>b.setAttribute('aria-pressed',j===n))
-  for(const img of [$('.stage img'),$('dialog img')]){
-   const src=thumbs[n].querySelector('img')
-   img.src=src.src;img.alt=src.alt
-  }
-  stage.classList.toggle('drawing',!!$('#plan')&&n===thumbs.length-1)
- }
- if(thumbs.length){
-  const step=carousel($('.pager'),thumbs.length,display)
-  thumbs.forEach((b,i)=>b.onclick=()=>step(i-current))
+ const stage=$('.stage'),dlg=$('dialog'),buttons=$$('.tiles button')
+ const images=buttons.map(b=>b.querySelector('img'))
+ if($('#plan'))images.push($('.drawing-open img'))
+ let show=()=>dlg.showModal()
+ if(buttons.length){
+  let current=0,expanded=0
+  const slide=carousel($('.picture-controls .pager'),buttons.length,n=>{
+   current=n
+   stage.classList.toggle('paired',!!$('.companion')&&n===0)
+   const dest=$('.stage img')
+   dest.src=images[n].src;dest.alt=buttons[n].getAttribute('aria-label')
+   stage.classList.toggle('portrait',images[n].naturalHeight>images[n].naturalWidth)
+   dest.onload=()=>stage.classList.toggle('portrait',dest.naturalHeight>dest.naturalWidth)
+  })
+  const step=carousel($('dialog .pager'),images.length,n=>{
+   expanded=n
+   const dest=$('dialog img')
+   dest.src=images[n].src;dest.alt=buttons[n]?.getAttribute('aria-label')||images[n].alt
+  })
+  show=(n=current)=>{step(n-expanded);dlg.showModal()}
+  buttons.forEach((b,n)=>b.onclick=()=>show(n))
+  const companion=$('.companion')
+  if(companion)companion.onclick=()=>show(Number(companion.dataset.index))
   dlg.onkeydown=e=>{
    if(e.key==='ArrowRight')step(1)
    if(e.key==='ArrowLeft')step(-1)
   }
   swipe($('dialog img'),step)
-  swipe(stage,step)
-  if($('#plan'))$('#plan').onclick=()=>{step(thumbs.length-1-current);dlg.showModal()}
+  swipe(stage,slide)
+  if($('#plan'))$('#plan').onclick=$('.drawing-open').onclick=()=>show(images.length-1)
  }
- if($('.drawing-open'))$('.drawing-open').onclick=()=>$('#plan').click()
- stage.onclick=()=>dlg.showModal()
+ stage.onclick=()=>show()
  $('.close').onclick=()=>dlg.close()
  dlg.onclick=e=>{if(e.target===dlg)dlg.close()}
 }

@@ -44,8 +44,9 @@ function page(route,title,summary,image,body){
 <meta name="description" content="${esc(summary)}"><link rel="canonical" href="${url}">
 ${[...locales,'x-default'].map(l=>`<link rel="alternate" hreflang="${l}" href="${base+(l==='x-default'?'':prefix(l))+route}">`).join('\n')}
 <meta property="og:title" content="${esc(title)}"><meta property="og:image" content="${base+image}"><meta property="og:url" content="${url}"><meta property="og:description" content="${esc(summary)}">
-<link rel="preload" as="image" href="${root+image}"><link rel="stylesheet" href="${root}style.css?v=4"><script defer src="${root}app.js?v=3"></script></head>
-<body id="top" class="${route?'inner':'front'}">${logo}${route?header:''}<main>${body({root,link,header})}</main>
+<link rel="preload" href="${root}fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="${root+image}"><link rel="stylesheet" href="${root}style.css?v=5"><script defer src="${root}app.js?v=5"></script></head>
+<body id="top" class="${route?'inner':'front'}">${logo}${header}<main>${body({root,link})}</main>
 <footer id="contact"><small>Contact</small><h2>${t('Let’s talk about <em>your project</em>|Vertel ons over <em>uw project</em>|Parlons de <em>votre projet</em>')}</h2>
 <a href="mailto:office@modulhouses.space">office@modulhouses.space ↗</a><a href="tel:+32494209743">+32 494 20 97 43</a>
 <div>© ModulHouses <a href="https://www.instagram.com/modul_space/">Instagram ↗</a><a href="#top">${back} ↑</a></div></footer></body></html>`
@@ -72,16 +73,18 @@ const modelCard=(i,link,root)=>card(link(pathHome(i)),root+photo(i),homes[i][0],
 const saunaCard=(i,link,root)=>card(link(pathSauna(i)),root+spaPic(i),saunas[i][1],t(saunas[i][2]))
 const group=(title,html)=>`<section class="group"><h2>${title}</h2><div class="grid">${html}</div></section>`
 const picks=[11,7,9]
-page('',t('Modular homes in Belgium|Modulaire woningen in België|Maisons modulaires en Belgique'),hero,photo(11),({link,root,header})=>`
+const pairs={5:2,6:2,8:2}
+page('',t('Modular homes in Belgium|Modulaire woningen in België|Maisons modulaires en Belgique'),hero,photo(11),({link,root})=>`
 <section id="home"><div class="landscape">${picks.map((i,j)=>`<img ${j?'hidden':''} src="${root+photo(i)}" alt="${homes[i][0]}">`).join('')}</div>
-${header}<div class="intro"><small>${t('Designed for year-round living|Ontworpen voor elk seizoen|Pensées pour toutes les saisons')}</small>
-<h1>${t('Modular homes<br>in <em>Belgium</em>|Modulaire woningen<br>in <em>België</em>|Maisons modulaires<br>en <em>Belgique</em>')}</h1><p>${hero}</p>
+<div class="intro"><small>${t('Designed for year-round living|Ontworpen voor elk seizoen|Pensées pour toutes les saisons')}</small>
+<h1>${t('Modular homes in Belgium|Modulaire woningen in België|Maisons modulaires en Belgique')}</h1>
 ${pill('#models',t('Explore models|Ontdek de modellen|Explorer les modèles'),'down')}</div>
 <div class="controls">${pager(3)}<div id="featured">${picks.map((i,j)=>`<a ${j?'hidden':''} href="${link(pathHome(i))}">${homes[i][0]} &nbsp; · &nbsp; ${homes[i][1]} m² <span class="circle">${arrow()}</span></a>`).join('')}</div></div></section>
+<div class="manifest"><h2>${t("From studio to family home|Van studio tot gezinswoning|Du studio à la maison familiale")}</h2><p>${hero} ${t("Compare 14 models from 22.4 to 104 m² and explore their interiors, floor plans and finishes.|Vergelijk 14 modellen van 22,4 tot 104 m² en ontdek de interieurs, grondplannen en afwerkingen.|Comparez 14 modèles de 22,4 à 104 m² et découvrez leurs intérieurs, plans et finitions.")}</p></div>
 <section id="models" class="block"><div class="heading"><h2>${modelLabel}<sup>14</sup></h2>
 <div class="filters"><select aria-label="${style}" id="style"><option value="">${t('All styles|Alle stijlen|Tous les styles')}</option>${styles.map((v,i)=>`<option value="${i}">${v}</option>`).join('')}</select>
 <select aria-label="${area}" id="area"><option value="">${t('All sizes|Alle maten|Surfaces')}</option><option value="1">&lt; 35 m²</option><option value="2">35 – 50 m²</option><option value="3">&gt; 50 m²</option></select></div></div>
-<div id="list">${homes.map(([name,size,s,,,,,copy],i)=>`<article data-style="${s}" data-area="${size<35?1:size<=50?2:3}"><a class="photo ${i<3?'cut':''}" href="${link(pathHome(i))}"><img loading="lazy" src="${root+photo(i)}" alt="${name}"></a><div><small>${styles[s]}</small><h3><a href="${link(pathHome(i))}">${name}</a></h3><p>${t(copy)}</p>${houseFacts(i)}<div class="price-action">${price(name)}${pill(link(pathHome(i)),view)}</div></div></article>`).join('')}</div>
+<div id="list">${homes.map(([name,size,s,,,,,copy],i)=>`<article data-style="${s}" data-area="${size<35?1:size<=50?2:3}"><a class="photo ${i<3?'cut':pairs[i]?'pair':''}" href="${link(pathHome(i))}"><img loading="lazy" src="${root+photo(i)}" alt="${name}">${pairs[i]?`<img loading="lazy" src="${root+photo(i,pairs[i])}" alt="">`:''}</a><div class="model-info"><small>${styles[s]}</small><h3><a href="${link(pathHome(i))}">${name}</a></h3><p>${t(copy)}</p>${houseFacts(i)}<div class="price-action">${price(name)}${pill(link(pathHome(i)),view)}</div></div></article>`).join('')}</div>
 <p class="empty" hidden>${t('No matching models.|Geen modellen gevonden.|Aucun modèle trouvé.')} <button id="reset">${t('Reset filters|Filters wissen|Effacer les filtres')}</button></p></section>
 <section id="build"><img loading="lazy" src="${root}m11-2.webp" alt="${t('Timber interior|Houten interieur|Intérieur en bois')}"><div><small>${specs}</small><h2>${t('Built for every <em>season</em>|Voor elk <em>seizoen</em>|Au fil des <em>saisons</em>')}</h2>
 <p>${t('Our turnkey package includes production, insulation, windows, interior finishing, electrical installation and plumbing preparation.|Onze sleutelklare uitvoering omvat productie, isolatie, ramen, binnenafwerking, elektriciteit en voorbereiding van het sanitair.|Notre formule clé en main comprend la fabrication, l’isolation, les fenêtres, les finitions intérieures, l’installation électrique et la préparation de la plomberie.')}</p>
@@ -89,14 +92,17 @@ ${pill('#models',t('Explore models|Ontdek de modellen|Explorer les modèles'),'d
 <div class="promos">${[[t('Garden saunas|Tuinsauna’s|Saunas de jardin'),'saunas/',spaPic(0)], [t('The blog|De blog|Le blog'),'blog/','m9-0.webp']].map(([label,p,img])=>`<a href="${link(p)}"><img loading="lazy" src="${root+img}" alt=""><h2>${label} ${arrow()}</h2></a>`).join('')}</div>
 <section id="faq" class="block"><h2>${t('Common <em>questions</em>|Veelgestelde <em>vragen</em>|Questions <em>fréquentes</em>')}</h2><div>${acc(faqs)}</div></section>`)
 
-const gallery=(name,images,hasPlan=false,cut=false)=>{
+const gallery=(name,images,hasPlan=false,cut=false,paired=0)=>{
  const expand=t('Enlarge|Vergroten|Agrandir'),close=t('Close|Sluiten|Fermer')
- const alt=j=>hasPlan&&j===images.length-1?plan:name+' · '+(j+1)
- return `<div class="gallery ${cut?'cut':''}">
- <button class="stage" aria-label="${expand}"><img src="${images[0]}" alt="${name}"><span>⤢</span></button>
- ${images.length>1?`<div class="thumbs">${images.map((v,j)=>`<button aria-pressed="${!j}"><img src="${v}" alt="${alt(j)}"></button>`).join('')}</div>`:''}
- <dialog aria-label="${name}"><button class="circle close" aria-label="${close}">×</button><img src="${images[0]}" alt="${name}">${images.length>1?pager(images.length):''}</dialog></div>`
+ return `<div class="gallery ${images.length===1?"single":""} ${cut?'cut':''}">
+ <button class="stage ${paired?'paired':''}" aria-label="${expand}"><img src="${images[0]}" alt="${name}"><span>⤢</span></button>
+ ${paired?`<button class="companion" data-index="${paired}" aria-label="${expand} · ${paired+1}"><img src="${images[paired]}" alt=""></button>`:''}
+ <dialog aria-label="${name}"><button class="circle close" aria-label="${close}">×</button><img src="${images[0]}" alt="${name}">${images.length>1?pager(images.length):''}</dialog>${images.length>1?'<div class="picture-controls">'+pager(images.length-Number(hasPlan))+'</div>':''}</div>`
 }
+const albumLabel=t('Gallery|Galerij|Galerie')
+const sectionLinks=(multiple,hasPlan)=>`<div class="jump">${multiple?'<a href="#gallery">'+albumLabel+'</a>':''}${hasPlan?'<a href="#floor-plan">'+plan+'</a>':''}<a href="#details">${specs}</a></div>`
+const album=(name,images)=>images.length<2?'':`<section class="album" id="gallery"><div class="album-title"><h2>${albumLabel}</h2><small>${name}</small></div>
+ <div class="tiles count-${images.length}">${images.map((img,j)=>`<button data-index="${j}" aria-label="${albumLabel} · ${name} · ${j+1}"><img loading="lazy" src="${img}" alt=""><span>⤢</span></button>`).join('')}</div></section>`
 const moreModels=t('Similar homes|Vergelijkbare woningen|Maisons similaires')
 const outline=t('Layout|Indeling|Agencement')
 const projectSteps=['What should I include in my request?|Wat vermeld ik in mijn aanvraag?|Que préciser dans ma demande ?','Send your municipality, photos of the access route, intended use and desired installation date. Ask for an itemised quotation including transport, lifting, installation, foundations, connections and VAT.|Stuur de gemeente, foto’s van de toegangsweg, het beoogde gebruik en de gewenste plaatsingsdatum. Vraag een uitgesplitste offerte met vervoer, kraan, plaatsing, fundering, aansluitingen en btw.|Indiquez la commune, l’usage prévu et la date souhaitée, avec des photos de l’accès. Demandez un devis détaillant transport, levage, installation, fondations, raccordements et TVA.']
@@ -104,15 +110,16 @@ const finishes=[
 ['Structure & insulation|Constructie en isolatie|Structure et isolation','Treated softwood frame. Basalt wool insulation options range from 150 to 250 mm for the walls, roof and floor. Confirm the selected thickness in the quotation.|Behandeld naaldhout. Voor muren, dak en vloer is isolatie met steenwol van 150 tot 250 mm mogelijk. Laat de gekozen dikte op de offerte vermelden.|Ossature en bois résineux traité. Isolation possible en laine de roche de 150 à 250 mm pour les murs, le toit et le sol. Faites préciser les épaisseurs au devis.'],
 ['Exterior & roof|Gevel en dak|Façade et toiture','Ventilated façade with timber boards, profiled metal sheets or standing-seam panels. A coated metal roof completes the exterior.|Geventileerde gevel met houten planken, metalen profielplaten of felsplaten. Het dak krijgt een metalen bekleding met coating.|Façade ventilée en lames de bois, tôle profilée ou panneaux à joint debout. La couverture est en métal revêtu.'],
 ['Finishes & fittings|Afwerking en uitrusting|Finitions et équipements','Natural wood lining, laminate flooring and MDF doors with timber frames. The specification includes electrical wiring and plumbing connection points. Confirm appliances and sanitary fixtures separately.|Natuurlijke houten wandbekleding, laminaat en MDF-deuren met houten kozijnen. Bedrading en aansluitpunten voor sanitair zijn voorzien. Vraag welke toestellen en sanitaire voorzieningen inbegrepen zijn.|Lambris en bois naturel, sol stratifié et portes en MDF avec cadres en bois. Le descriptif prévoit le câblage et les attentes de plomberie. Vérifiez séparément les appareils et sanitaires inclus.']]
-const detailBlock=(title,desc,details)=>`<section class="split"><div><small>${specs}</small><h2>${title}</h2><p>${desc}</p></div><div>${acc(details)}</div></section>`
+const detailBlock=(title,desc,details)=>`<section class="split" id="details"><div><small>${specs}</small><h2>${title}</h2><p>${desc}</p></div><div>${acc(details)}</div></section>`
 homes.forEach(([name,size,s,count,cap,terr,dim,copy,extra],i)=>{
  const has=plans.includes(i)
  const similar=homes.map((h,n)=>n).filter(n=>n!==i).sort((a,b)=>Math.abs(homes[a][1]-size)-Math.abs(homes[b][1]-size)).slice(0,3)
  page(pathHome(i),name+' · '+num(size)+' m²',t(copy),photo(i),({link,root})=>`
- ${crumbs(link,modelLabel,'#models',name)}
- <section class="product">${gallery(name,Array.from({length:count},(_,j)=>root+photo(i,j)),has,i<3)}
+ <div class="model-bar">${crumbs(link,modelLabel,'#models',name)}${sectionLinks(count>1,has)}</div>
+ <section class="product">${gallery(name,Array.from({length:count},(_,j)=>root+photo(i,j)),has,i<3,pairs[i])}
  <div class="product-copy"><small>${styles[s]}</small><h1>${name}</h1>${price(name)}<p>${t(copy)}</p>${houseFacts(i)}
  <div class="actions">${pill(mail(name),quote)}${has?`<button id="plan">${plan} ⤢</button>`:`<a href="${mail(name,plan)}">${t('Ask for the plan|Vraag het plan aan|Demander le plan')} ↗</a>`}</div></div></section>
+ ${album(name,Array.from({length:count-Number(has)},(_,j)=>root+photo(i,j)))}
  ${has?planBlock(i,root+photo(i,count-1),t,num):""}
  ${detailBlock(outline,t(extra),[...(i<3?[faqs[2],faqs[3]]:finishes),faqs[0],faqs[1],projectSteps])}
  ${group(moreModels,similar.map(n=>modelCard(n,link,root)).join(''))}`)
@@ -132,10 +139,11 @@ ${group(t('More saunas|Meer sauna’s|Autres saunas'),saunas.slice(1).map((_,i)=
 ${detailBlock(t('Materials & equipment|Materialen en uitrusting|Matériaux et équipements'),t('The contents of the package depend on the chosen model and length.|De inhoud van het pakket hangt af van het model en de lengte.|La composition dépend du modèle et de la longueur choisis.'),[...spaDetails,...saunaFaq])}`)
 saunas.forEach(([,name,size,copy],i)=>{
  const msg=t('Send a sketch of the available space, the direction of the view and a photo of the entrance to your garden. We can discuss custom sizes, door placement and finishes with you.|Stuur een schets met de beschikbare ruimte, de kijkrichting en een foto van de toegang tot uw tuin. We bespreken de afmetingen, de positie van de deur en de afwerking met u.|Envoyez un croquis de la place disponible, l’orientation de la vue et une photo de l’accès au jardin. Nous étudierons les dimensions, l’emplacement de la porte et les finitions avec vous.')
- page(pathSauna(i),name+' · '+garden,t(copy),spaPic(i),({root,link})=>`${crumbs(link,garden,'saunas/',name)}
+ page(pathSauna(i),name+' · '+garden,t(copy),spaPic(i),({root,link})=>`<div class="model-bar">${crumbs(link,garden,'saunas/',name)}${sectionLinks(!i,false)}</div>
  <section class="product sauna">${gallery(name,i?[root+spaPic(i)]:Array.from({length:6},(_,j)=>root+'media/cube-'+j+'.webp'))}
  <div class="product-copy"><small>${garden} · ${t(size)}</small><h1>${name}</h1>${price(name)}<p>${t(copy)}</p>
  ${facts([[t('Heating|Verwarming|Chauffage'),t('Wood|Hout|Bois')],[t('Size|Maat|Format'),t(size)]])}${pill(mail('Sauna '+name),quote)}</div></section>
+ ${i?'':album(name,Array.from({length:6},(_,j)=>root+'media/cube-'+j+'.webp'))}
  ${detailBlock(t('Your garden|Uw tuin|Votre jardin'),msg,[...(i===6?[spaDetails[1]]:[1,2,5].includes(i)?[spaDetails[0]]:[]),...saunaFaq,projectSteps])}
  ${group(saunaLabel,[1,2,3].map(d=>saunaCard((i+d)%7,link,root)).join(''))}`)
 })
