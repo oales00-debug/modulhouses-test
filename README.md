@@ -24,3 +24,9 @@ Serve the project over HTTP to preview the directory routes. The root is English
 ## Sources
 
 The original collection is at [ModulHouses](https://www.modulhouses.space/), with additional models in [Projects](https://www.modulhouses.space/modular-building/), [Barn 28](https://www.modulhouses.space/barn28/) and [Barn 35](https://www.modulhouses.space/barn35/). The [BarnHouse 40 presentation](https://www.modulhouses.space/modern-barnhouse-collection-mh-43bh/) distinguishes the 48 m² footprint from the 39.2 m² of rooms. See also [saunas](https://www.modulhouses.space/projects/), [Cube Retreat](https://www.modulhouses.space/saunacube/) and the [blog](https://www.modulhouses.space/blog/).
+
+## Studio
+
+The additional collection comes from https://oales00-debug.github.io/modulhouses-studio-preview/. The 23 model IDs in _src/studio.mjs match the original renders and floor plans in studio/. The CSS masks in studio.css isolate the house for collection cards. Product pages retain the surroundings.
+
+The Studio calculator uses an illustrative EUR 1,400/m² and sample option prices. It never uses or changes the prices for the main catalogue. Edit rate and extras in _src/studio.mjs and regenerate. The model and selected options travel in the URL. Municipality and material preferences remain in the page until the visitor chooses to open their email application. There is no backend mail service.

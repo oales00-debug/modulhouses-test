@@ -1,3 +1,4 @@
+import {studio} from './studio.mjs'
 import {planBlock} from "./plans.mjs"
 import {priceRenderer} from "./prices.mjs"
 import fs from 'node:fs'
@@ -24,6 +25,7 @@ const styles=[t('Modern|Modern|Moderne'),'Barnhouse','A-Frame']
 const modelLabel=t('Our models|Onze modellen|Nos modèles'),saunaLabel=t('Saunas|Sauna’s|Saunas'),blogLabel='Blog',specs=t('Specifications|Specificaties|Caractéristiques')
 const homeLabel=t('Home|Start|Accueil'),all=t('All|Alle|Tous'),back=t('Back to top|Naar boven|Haut de page'),view=t('View model|Bekijk model|Voir le modèle'),area=t('Floor area|Oppervlakte|Surface'),style=t('Style|Stijl|Style'),quote=t('Request a quote|Offerte aanvragen|Demander un devis'),plan=t('Floor plan|Grondplan|Plan'),contact=t('Get in touch|Contact|Contact')
 const names=['English','Nederlands','Français']
+const navBudget=t('Calculator|Calculator|Simulateur')
 const mail=(name,action=quote)=>'mailto:office@modulhouses.space?subject='+encodeURIComponent(action+' – '+name)
 function page(route,title,summary,image,body){
  const file=prefix(locale)+route
@@ -31,7 +33,7 @@ function page(route,title,summary,image,body){
  const link=p=>root+prefix(locale)+p||'./'
  const url=base+file
  urls.push(url)
- const nav=[[modelLabel,'#models'],[saunaLabel,'saunas/'],[blogLabel,'blog/'],[specs,'#build'],['FAQ','#faq']]
+ const nav=[[modelLabel,'#models'],['Studio','studio/'],[navBudget,'calculator/'],[saunaLabel,'saunas/'],[blogLabel,'blog/'],[specs,'#build'],['FAQ','#faq']]
  const langLinks=locales.map((l,i)=>`<a lang="${l}" hreflang="${l}" href="${root+prefix(l)+route||'./'}" ${l===locale?'aria-current="page"':''}>${names[i]}${l===locale?' ✓':''}</a>`).join('')
  const header=`<header><a class="brand" href="${link('')}"><svg aria-hidden="true"><use href="#mark"/></svg>ModulHouses</a>
  <nav id="nav">${nav.map(([label,p])=>`<a ${route.startsWith(p)?'aria-current="page"':''} href="${link(p)}">${label}</a>`).join('')}<a class="mobile" href="#contact">${contact}</a></nav>
@@ -45,7 +47,7 @@ function page(route,title,summary,image,body){
 ${[...locales,'x-default'].map(l=>`<link rel="alternate" hreflang="${l}" href="${base+(l==='x-default'?'':prefix(l))+route}">`).join('\n')}
 <meta property="og:title" content="${esc(title)}"><meta property="og:image" content="${base+image}"><meta property="og:url" content="${url}"><meta property="og:description" content="${esc(summary)}">
 <link rel="preload" href="${root}fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="${root+image}"><link rel="stylesheet" href="${root}style.css?v=5"><script defer src="${root}app.js?v=5"></script></head>
+<link rel="preload" as="image" href="${root+image}"><link rel="stylesheet" href="${root}style.css?v=5"><link rel="stylesheet" href="${root}studio.css?v=1"><script defer src="${root}app.js?v=6"></script></head>
 <body id="top" class="${route?'inner':'front'}">${logo}${header}<main>${body({root,link})}</main>
 <footer id="contact"><small>Contact</small><h2>${t('Let’s talk about <em>your project</em>|Vertel ons over <em>uw project</em>|Parlons de <em>votre projet</em>')}</h2>
 <a href="mailto:office@modulhouses.space">office@modulhouses.space ↗</a><a href="tel:+32494209743">+32 494 20 97 43</a>
@@ -72,14 +74,24 @@ const card=(url,img,name,desc,cut=false)=>`<a href="${url}" class="card ${cut?'c
 const modelCard=(i,link,root)=>card(link(pathHome(i)),root+photo(i),homes[i][0],styles[homes[i][2]]+' · '+num(homes[i][1])+' m²',i<3)
 const saunaCard=(i,link,root)=>card(link(pathSauna(i)),root+spaPic(i),saunas[i][1],t(saunas[i][2]))
 const group=(title,html)=>`<section class="group"><h2>${title}</h2><div class="grid">${html}</div></section>`
-const picks=[11,7,9]
+const picks=[['Poldererf S',38,'studio/hero.webp','studio/poldererf-s/'],...[7,9,11].map(i=>[homes[i][0],homes[i][1],photo(i),pathHome(i)])]
 const pairs={5:2,6:2,8:2}
-page('',t('Modular homes in Belgium|Modulaire woningen in België|Maisons modulaires en Belgique'),hero,photo(11),({link,root})=>`
-<section id="home"><div class="landscape">${picks.map((i,j)=>`<img ${j?'hidden':''} src="${root+photo(i)}" alt="${homes[i][0]}">`).join('')}</div>
-<div class="intro"><small>${t('Designed for year-round living|Ontworpen voor elk seizoen|Pensées pour toutes les saisons')}</small>
-<h1>${t('Modular homes in Belgium|Modulaire woningen in België|Maisons modulaires en Belgique')}</h1>
-${pill('#models',t('Explore models|Ontdek de modellen|Explorer les modèles'),'down')}</div>
-<div class="controls">${pager(3)}<div id="featured">${picks.map((i,j)=>`<a ${j?'hidden':''} href="${link(pathHome(i))}">${homes[i][0]} &nbsp; · &nbsp; ${homes[i][1]} m² <span class="circle">${arrow()}</span></a>`).join('')}</div></div></section>
+const gallery=(name,images,hasPlan=false,cut=false,paired=0)=>{
+ const expand=t('Enlarge|Vergroten|Agrandir'),close=t('Close|Sluiten|Fermer')
+ return `<div class="gallery ${images.length===1?"single":""} ${cut?'cut':''}">
+ <button class="stage ${paired?'paired':''}" aria-label="${expand}"><img src="${images[0]}" alt="${name}"><span>⤢</span></button>
+ ${paired?`<button class="companion" data-index="${paired}" aria-label="${expand} · ${paired+1}"><img src="${images[paired]}" alt=""></button>`:''}
+ <dialog aria-label="${name}"><button class="circle close" aria-label="${close}">×</button><img src="${images[0]}" alt="${name}">${images.length>1?pager(images.length):''}</dialog>${images.length>1?'<div class="picture-controls">'+pager(images.length-Number(hasPlan))+'</div>':''}</div>`
+}
+const collection=studio({t,locale,arrow,pill,crumbs,area,specs,plan,quote,page,gallery,navBudget})
+collection.generate()
+page('',t('Modular homes in Belgium|Modulaire woningen in België|Maisons modulaires en Belgique'),hero,picks[0][2],({link,root})=>`
+<section id="home"><div class="landscape">${picks.map(([name,,image],j)=>`<img ${j?'hidden':''} src="${root+image}" alt="${name}">`).join('')}</div>
+<div class="intro"><small><span class="wide-title">${t("Designed for year-round living|Ontworpen voor elk seizoen|Pensées pour toutes les saisons")}</span><span class="narrow-title">${t("Modular homes in Belgium|Modulair bouwen in België|Maisons modulaires en Belgique")}</span></small>
+<h1><span class="wide-title">${t("Modular homes in Belgium|Modulaire woningen in België|Maisons modulaires en Belgique")}</span><span class="narrow-title">${t("Live large.<br>Build compact.|Groots wonen.<br>Compact gebouwd.|Vivre en grand.<br>Construire compact.")}</span></h1><p class="narrow-title">${collection.intro}</p>
+<div class="home-actions">${pill("#collection",t("Explore Studio|Ontdek Studio|Explorer Studio"),"down")} ${pill("#models",modelLabel,"down")}</div></div>
+<div class="controls">${pager(picks.length)}<div id="featured">${picks.map(([name,size,,path],j)=>`<a ${j?'hidden':''} href="${link(path)}">${name} &nbsp; · &nbsp; ${size} m² <span class="circle">${arrow()}</span></a>`).join('')}</div></div></section>
+${collection.preview({link,root})}
 <div class="manifest"><h2>${t("From studio to family home|Van studio tot gezinswoning|Du studio à la maison familiale")}</h2><p>${hero} ${t("Compare 14 models from 22.4 to 104 m² and explore their interiors, floor plans and finishes.|Vergelijk 14 modellen van 22,4 tot 104 m² en ontdek de interieurs, grondplannen en afwerkingen.|Comparez 14 modèles de 22,4 à 104 m² et découvrez leurs intérieurs, plans et finitions.")}</p></div>
 <section id="models" class="block"><div class="heading"><h2>${modelLabel}<sup>14</sup></h2>
 <div class="filters"><select aria-label="${style}" id="style"><option value="">${t('All styles|Alle stijlen|Tous les styles')}</option>${styles.map((v,i)=>`<option value="${i}">${v}</option>`).join('')}</select>
@@ -92,13 +104,6 @@ ${pill('#models',t('Explore models|Ontdek de modellen|Explorer les modèles'),'d
 <div class="promos">${[[t('Garden saunas|Tuinsauna’s|Saunas de jardin'),'saunas/',spaPic(0)], [t('The blog|De blog|Le blog'),'blog/','m9-0.webp']].map(([label,p,img])=>`<a href="${link(p)}"><img loading="lazy" src="${root+img}" alt=""><h2>${label} ${arrow()}</h2></a>`).join('')}</div>
 <section id="faq" class="block"><h2>${t('Common <em>questions</em>|Veelgestelde <em>vragen</em>|Questions <em>fréquentes</em>')}</h2><div>${acc(faqs)}</div></section>`)
 
-const gallery=(name,images,hasPlan=false,cut=false,paired=0)=>{
- const expand=t('Enlarge|Vergroten|Agrandir'),close=t('Close|Sluiten|Fermer')
- return `<div class="gallery ${images.length===1?"single":""} ${cut?'cut':''}">
- <button class="stage ${paired?'paired':''}" aria-label="${expand}"><img src="${images[0]}" alt="${name}"><span>⤢</span></button>
- ${paired?`<button class="companion" data-index="${paired}" aria-label="${expand} · ${paired+1}"><img src="${images[paired]}" alt=""></button>`:''}
- <dialog aria-label="${name}"><button class="circle close" aria-label="${close}">×</button><img src="${images[0]}" alt="${name}">${images.length>1?pager(images.length):''}</dialog>${images.length>1?'<div class="picture-controls">'+pager(images.length-Number(hasPlan))+'</div>':''}</div>`
-}
 const albumLabel=t('Gallery|Galerij|Galerie')
 const sectionLinks=(multiple,hasPlan)=>`<div class="jump">${multiple?'<a href="#gallery">'+albumLabel+'</a>':''}${hasPlan?'<a href="#floor-plan">'+plan+'</a>':''}<a href="#details">${specs}</a></div>`
 const album=(name,images)=>images.length<2?'':`<section class="album" id="gallery"><div class="album-title"><h2>${albumLabel}</h2><small>${name}</small></div>

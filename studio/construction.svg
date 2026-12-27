@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 478" aria-hidden="true">
+      <defs>
+        <linearGradient id="section-bg" x2="0" y2="100%"><stop stop-color="#f9f7f1"/><stop offset="1" stop-color="#e5ddcf"/></linearGradient>
+        <linearGradient id="section-wood" x2="100%" y2="100%"><stop stop-color="#e2bb8b"/><stop offset=".54" stop-color="#ae764e"/><stop offset="1" stop-color="#704631"/></linearGradient>
+        <linearGradient id="section-roof" x2="100%" y2="100%"><stop stop-color="#626e6b"/><stop offset=".52" stop-color="#364040"/><stop offset="1" stop-color="#212a2e"/></linearGradient>
+        <linearGradient id="section-glass" x2="100%" y2="100%"><stop stop-color="#edf6f1" stop-opacity=".85"/><stop offset=".65" stop-color="#799d96" stop-opacity=".52"/><stop offset="1" stop-color="#d0dfd6" stop-opacity=".82"/></linearGradient>
+        <pattern id="section-insul" patternUnits="userSpaceOnUse" width="12" height="12"><rect width="12" height="12" fill="#eabf56"/><path d="M-3 9 9-3M1 13 13 1M9 17 17 9" stroke="#b48136" stroke-opacity=".48"/></pattern>
+        <pattern id="section-grid" patternUnits="userSpaceOnUse" width="28" height="28"><path d="M0 0H28V28" fill="none" stroke="#b9a895" stroke-opacity=".25"/></pattern>
+        <filter id="section-shadow" x="-25%" y="-50%" width="150%" height="200%"><feGaussianBlur stdDeviation="13"/></filter>
+        <clipPath id="section-slope"><path d="m310 61 199-49 122 95-201 55z"/></clipPath>
+        <clipPath id="section-terrace"><path d="m239 353 139 54 151-47-134-53z"/></clipPath>
+      </defs>
+      <rect width="760" height="478" fill="url(#section-bg)"/>
+      <rect width="760" height="478" fill="url(#section-grid)"/>
+      <ellipse cx="414" cy="405" rx="253" ry="38" fill="#776044" opacity=".21" filter="url(#section-shadow)"/>
+      <!-- Foundation, floor and exposed frame -->
+      <path d="m188 343 174 72 222-68-177-67z" fill="#805739" stroke="#4c382d" stroke-width="2"/>
+      <path d="m188 343 174 72 222-68v13l-222 69-174-72z" fill="#6d4836"/>
+      <path d="m199 325 164 69 214-66-172-64z" fill="url(#section-wood)" stroke="#654532" stroke-width="3"/>
+      <path d="m199 325 164 69 214-66v13l-214 67-164-69z" fill="#936142"/>
+      <path d="m220 333 215-66m-177 81 215-67m-178 82 215-67m-178 82 215-67" stroke="#714b36" stroke-opacity=".6"/>
+      <path d="m202 319 4-120 112-104 55 170-9 128m37-135 4-120 111-100 55 164-4 125m-366-8 201-61m-196-59 199-61m-87-43 198-57m-143 227 198-63m-207 191 203-66" stroke="#704931" stroke-width="10" stroke-linejoin="round" fill="none"/>
+      <path d="m201 318 4-121 112-104 55 170-9 128m37-135 4-120 111-100 55 164-4 125m-367-7 201-62m-196-59 199-61m-87-43 198-57m-143 227 198-63m-207 190 203-65" stroke="#c28e5f" stroke-width="4" stroke-linejoin="round" fill="none"/>
+      <path d="m257 185 198-58m-220 84 198-59m-221 83 198-57m-97-55 198-57m-163 124 200-62m-176 159 203-62m-204 92 202-62m-204 96 203-62m-144-43-4 125m46-137-4 124m49-138-4 123" fill="none" stroke="#a16b47" stroke-width="5"/>
+      <!-- Cabinetry, kitchen counter and heat-pump symbols inside cutaway -->
+      <g data-section-layer="kitchen"><path d="m263 270 57 21 51-16-56-20z" fill="#f3e7d3" stroke="#513e33" stroke-width="2"/><path d="m263 270 57 21v39l-57-23z" fill="#b46f43" stroke="#513e33" stroke-width="2"/><path d="m320 291 51-16v37l-51 18z" fill="#7e4c33"/><path d="m289 281v34m13-27v31" stroke="#4e392e" stroke-width="2"/></g>
+      <g data-section-layer="heat"><path d="m424 190 38-11v30l-38 12z" fill="#f8f2e7" stroke="#354341" stroke-width="2"/><path d="m431 211 24-7m-24 2 24-7" stroke="#5d6963" stroke-width="2"/></g>
+      <!-- Detached roof skin, framing and roof option -->
+      <path d="m302 70 198-57 17 2 124 96-15 13-201 57-121-97z" fill="#1e282b" stroke="#222a2e" stroke-width="3"/>
+      <path d="m310 61 199-49 122 95-201 55z" fill="url(#section-roof)" stroke="#1c2528" stroke-width="3"/>
+      <path d="m321 58 124 101m-103-106 124 101m-103-107 124 101m-103-106 124 100m-103-105 124 100m-103-105 124 99m-103-104 124 98m-102-103 124 97m-103-101 124 95" clip-path="url(#section-slope)" stroke="#171e21" stroke-width="2"/>
+      <g data-section-layer="solar"><path d="m401 61 108-28 69 53-108 30z" fill="#1a394f" stroke="#afc7c8" stroke-width="2.5"/><path d="m423 55 69 55m-47-61 68 55m-47-61 68 55m-47-61 69 54m-135-15 107-29m-84 47 108-30" stroke="#89a5ae" stroke-width="1"/></g>
+      <!-- Separated front glazing, insulation pack, and wall cladding -->
+      <path d="m136 222 85-91 51 149-4 110-132-54z" fill="url(#section-glass)" stroke="#303b39" stroke-width="6" stroke-linejoin="round"/>
+      <path d="m136 222 136 58m-96-41v114m44-94-1 110m-1-236v125" fill="none" stroke="#303b39" stroke-width="4"/>
+      <path d="m149 232 100 44m-79 13 37 15m-31-80 19-23" stroke="#fff" stroke-opacity=".49" stroke-width="3"/>
+      <g data-section-layer="isol"><path d="m485 267 101-31v94l-101 32z" fill="url(#section-insul)" stroke="#9e7034" stroke-width="3"/><path d="m485 267 13 7 101-30-13-8z" fill="#f8d77f"/><path d="m498 274 101-30v94l-101 32z" fill="url(#section-insul)" stroke="#a47433" stroke-width="2"/></g>
+      <path d="m591 231 63-20v92l-63 23z" fill="url(#section-roof)" stroke="#303531" stroke-width="3"/>
+      <path d="m602 228v94m11-98v94m11-98v94m11-99v94m10-98v93" stroke="#171d20" stroke-width="2"/>
+      <!-- Terrace & carport modules are independent selectable options -->
+      <g data-section-layer="terr"><path d="m239 353 139 54 151-47-134-53z" fill="url(#section-wood)" stroke="#78503a" stroke-width="3"/><path d="m239 353 139 54 151-47v8l-151 47-139-54z" fill="#7c4c33"/><path d="m252 347 154 61m-138-66 154 60m-138-66 154 60m-138-65 154 60m-138-65 154 60m-138-65 154 60m-138-65 154 60m-138-65 154 60" clip-path="url(#section-terrace)" fill="none" stroke="#855436" stroke-width="2"/></g>
+      <g data-section-layer="car"><path d="m591 348v-61m79 88v-61m46 32v-61" fill="none" stroke="#674b39" stroke-width="5"/><path d="m570 293 89 33 74-23-86-34z" fill="#63716b" stroke="#29342f" stroke-width="3"/><path d="m585 288 88 34m-67-40 88 34m-65-43 89 35" fill="none" stroke="#343e3b" stroke-width="2"/></g>
+    </svg>

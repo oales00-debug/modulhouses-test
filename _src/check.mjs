@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
 const base='https://oales00-debug.github.io/modulhouses-test/'
 const pages=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1])
-assert.equal(new Set(pages).size,99)
+assert.equal(new Set(pages).size,174)
 const cache=new Map()
 for(const url of pages){
  const body=fs.readFileSync(url.slice(base.length)+'index.html','utf8')
@@ -25,6 +25,19 @@ function checkPrice(html,name){
  else assert(html.includes('data-eur="'+value+'"'),name)
 }
 for(const prefix of ['', 'nl/', 'fr/']){
+ const collection=cache.get(base+prefix+'studio/')
+ const studioPages=[...cache.entries()].filter(([url])=>url.startsWith(base+prefix+'studio/')&&url!==base+prefix+'studio/')
+ assert.equal(studioPages.length,23)
+ assert.equal(collection.match(/class="studio-card"/g).length,23)
+ const ids=new Set()
+ for(const [url,html] of studioPages){
+  const [,id]=html.match(/studio\/plan-(\d+)\.webp/)
+  assert(html.includes('studio/'+id+'.webp')&&html.includes('calculator/?model='+id),url)
+  assert(collection.includes('studio/'+id+'.webp'))
+  assert(cache.get(base+prefix+'calculator/').includes('value="'+id+'" data-photo='))
+  ids.add(id)
+ }
+ assert.equal(ids.size,23)
  const pagesForLanguage=[...cache.entries()].filter(([url])=>url.startsWith(base+prefix+'homes/')||url.startsWith(base+prefix+'saunas/'))
  const found=new Set()
  for(const [url,html] of pagesForLanguage){

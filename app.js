@@ -57,10 +57,22 @@ function swipe(el,move){
  })
 }
 if($('#home')){
- const advance=carousel($('.pager'),3,n=>{
+ const advance=carousel($('.pager'),$$('.landscape img').length,n=>{
   for(const s of ['.landscape img','#featured a'])$$(s).forEach((el,i)=>el.hidden=n!==i)
  })
  swipe($('#home'),advance)
+ const selector=$('#series')
+ const series=$$('[data-series]')
+ function choose(){
+  series.forEach(el=>el.hidden=el.dataset.series!==selector.value)
+ }
+ if(series.some(el=>el.dataset.series===params.get('series')))selector.value=params.get('series')
+ choose()
+ selector.onchange=()=>{choose();persist({series:selector.value})}
+ $$('.choice button').forEach((btn,i)=>btn.onclick=()=>{
+  selector.selectedIndex=(selector.selectedIndex+(i?1:-1)+series.length)%series.length
+  selector.onchange()
+ })
  const style=$('#style'),area=$('#area')
  function filter(){
   let count=0
@@ -109,6 +121,14 @@ if($('.gallery')){
   swipe($('dialog img'),step)
   swipe(stage,slide)
   if($('#plan'))$('#plan').onclick=$('.drawing-open').onclick=()=>show(images.length-1)
+ }
+ if(!buttons.length&&$('#plan')){
+  const open=img=>{
+   const dest=dlg.querySelector('img')
+   dest.src=img.src;dest.alt=img.alt;dlg.showModal()
+  }
+  show=()=>open(stage.querySelector('img'))
+  $('#plan').onclick=$('.drawing-open').onclick=()=>open($('.drawing-open img'))
  }
  stage.onclick=()=>show()
  $('.close').onclick=()=>dlg.close()
